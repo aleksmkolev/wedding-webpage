@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const canvas = document.getElementById('rings');
 if (!canvas) throw new Error('Missing rings canvas');
@@ -20,6 +19,7 @@ renderer.toneMappingExposure = 1.38;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 40);
 camera.position.set(0, 0.55, 7.2);
+camera.lookAt(0, 0.05, 0);
 
 scene.environment = studioEnv(renderer);
 
@@ -51,19 +51,43 @@ shadow.rotation.x = -Math.PI / 2;
 shadow.position.set(0, -0.55, 0.05);
 scene.add(shadow);
 
-const controls = new OrbitControls(camera, canvas);
-controls.enableDamping = true;
-controls.dampingFactor = 0.08;
-controls.enablePan = false;
-controls.enableZoom = false;
-controls.minPolarAngle = 0.85;
-controls.maxPolarAngle = 1.25;
-controls.target.set(0, 0.05, 0);
-
 const motionOk = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 let idle = motionOk;
-controls.addEventListener('start', () => { idle = false; });
-controls.addEventListener('end', () => { idle = motionOk; });
+let dragging = false;
+let activePointer = null;
+let lastX = 0;
+let lastY = 0;
+
+function stopDrag() {
+  dragging = false;
+  activePointer = null;
+  idle = motionOk;
+}
+
+canvas.addEventListener('pointerdown', (event) => {
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+  dragging = true;
+  idle = false;
+  activePointer = event.pointerId;
+  lastX = event.clientX;
+  lastY = event.clientY;
+  canvas.setPointerCapture(event.pointerId);
+  event.preventDefault();
+});
+
+canvas.addEventListener('pointermove', (event) => {
+  if (!dragging || event.pointerId !== activePointer) return;
+  pair.rotation.y += (event.clientX - lastX) * 0.012;
+  pair.rotation.x += (event.clientY - lastY) * 0.01;
+  pair.rotation.x = Math.max(-0.55, Math.min(0.55, pair.rotation.x));
+  lastX = event.clientX;
+  lastY = event.clientY;
+  event.preventDefault();
+});
+
+canvas.addEventListener('pointerup', stopDrag);
+canvas.addEventListener('pointercancel', stopDrag);
+canvas.addEventListener('lostpointercapture', stopDrag);
 
 function resize() {
   const width = canvas.clientWidth;
@@ -81,21 +105,14 @@ resize();
 const observer = new ResizeObserver(resize);
 observer.observe(canvas);
 
-let visible = true;
-const onScreen = new IntersectionObserver(([entry]) => {
-  visible = entry.isIntersecting;
-}, { threshold: 0.05 });
-onScreen.observe(canvas);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) return;
+function canvasOnScreen() {
   const rect = canvas.getBoundingClientRect();
-  visible = rect.bottom > 0 && rect.top < window.innerHeight;
-});
+  return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+}
 
 renderer.setAnimationLoop(() => {
-  if (!visible || document.hidden) return;
+  if (document.hidden || !canvasOnScreen()) return;
   if (idle) pair.rotation.y += 0.0035;
-  controls.update();
   renderer.render(scene, camera);
 });
 

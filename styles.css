@@ -77,6 +77,13 @@ a { color: inherit; }
 
 .site-nav.is-open { display: flex; }
 
+.menu-duck {
+  width: 2.55rem;
+  height: auto;
+  margin-bottom: 0.35rem;
+  pointer-events: none;
+}
+
 .site-nav > a {
   color: #fff;
   font-family: "Outfit", sans-serif;
@@ -227,6 +234,7 @@ h1 {
   flex: 1 1 auto;
   min-height: 0;
   padding: 0.15rem 6% 0.2rem;
+  touch-action: none;
 }
 
 #rings {
@@ -545,8 +553,9 @@ h1 {
 .venue-copy p + p { margin-top: 0.75rem; }
 
 .venue-map {
-  display: inline-block;
-  margin-top: 1rem;
+  display: block;
+  width: fit-content;
+  margin: 1rem auto 0;
   padding: 0.42rem 0.85rem;
   border: 1px solid rgba(138, 115, 68, 0.7);
   border-radius: 0.2rem;
@@ -993,24 +1002,6 @@ h1 {
   color: #111;
 }
 
-.footer-brand {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 4.4rem;
-}
-
-.footer-duck {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 4.4rem;
-  height: auto;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
 .footer-mark { margin: 0; font-size: 3.35rem; }
 
 .footer-date {
@@ -1028,10 +1019,6 @@ h1 {
 
 @media (max-width: 760px) {
   body { background-attachment: scroll; }
-
-  .footer-brand { min-height: 3.15rem; }
-
-  .footer-duck { width: 3.15rem; }
 
   .bar {
     grid-template-columns: auto minmax(0, 1fr) auto;
