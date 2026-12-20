@@ -3,24 +3,276 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#e7ebe3">
+  <meta name="theme-color" content="#f3f1ec">
   <title>Stella and Aleks wedding</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Aboreto&family=Caveat:wght@500;600&family=Cinzel:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Great+Vibes&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" href="images/paper.jpg" as="image">
+  <link rel="stylesheet" href="styles.css?v=16">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
 </head>
 <body>
-  <main>
-    <div class="intro">
-      <h1>Stella and Aleks wedding</h1>
-      <p>more details coming soon..</p>
+  <a class="skip" href="#main" data-i18n="skip">Skip to main content</a>
+
+  <header class="bar">
+    <a class="brand" href="#home">
+      <span class="monogram">S&amp;A</span>
+    </a>
+    <div class="lang" role="group" data-i18n-aria="choose" aria-label="Choose your language">
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+      <span aria-hidden="true">-</span>
+      <button type="button" data-lang="bg" lang="bg">Bulgarian</button>
+      <span aria-hidden="true">-</span>
+      <button type="button" data-lang="it" lang="it">Italian</button>
     </div>
-    <figure class="photo">
-      <img class="photo-blur" src="photo.jpg" alt="" aria-hidden="true">
-      <img class="photo-main" src="photo.jpg" alt="Aleks and Stella in front of the Congress Column">
-    </figure>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-i18n-aria="menu" aria-label="Menu">
+      <span class="menu-toggle-label" data-i18n="menu">Menu</span>
+      <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+    <nav class="site-nav" id="menu" data-i18n-aria="menu" aria-label="Menu">
+      <a href="#home" data-i18n="home">Home</a>
+      <a href="#day" data-i18n="story">The day</a>
+      <a href="#visit" data-i18n="details">Your journey</a>
+      <a href="#rsvp" data-i18n="rsvp">RSVP</a>
+      <a href="#photos" data-i18n="photos">Photos</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="screen">
+    <section class="name-band" id="home" data-i18n-aria="hero" aria-label="Invitation">
+      <h1>Stella &amp; Aleks</h1>
+      <p class="when" data-i18n="when">Saturday, 4 September 2027</p>
+      <p class="where" data-i18n="where">Montebelluna, Italy</p>
+    </section>
+
+    <section class="hero">
+      <div class="rings-stage">
+        <canvas id="rings" data-i18n-aria="rings" aria-label="Wedding rings. Drag to turn them."></canvas>
+        <p class="rings-hint" data-i18n="ringsHint">Drag to turn</p>
+      </div>
+      <div class="hero-copy">
+        <p class="invite" data-i18n="invite">With love and gratitude, we invite you to share in the joy of our wedding day.</p>
+        <div class="countdown" role="timer">
+          <div class="countdown-unit"><span data-unit="days">0</span><small data-i18n="days">days</small></div>
+          <div class="countdown-unit"><span data-unit="hours">00</span><small data-i18n="hours">hours</small></div>
+          <div class="countdown-unit"><span data-unit="minutes">00</span><small data-i18n="minutes">minutes</small></div>
+          <div class="countdown-unit"><span data-unit="seconds">00</span><small data-i18n="seconds">seconds</small></div>
+        </div>
+        <a class="hero-rsvp" href="#rsvp" data-i18n="rsvp">RSVP</a>
+      </div>
+    </section>
+    </div>
+
+    <nav class="tiles" data-i18n-aria="sections" aria-label="Sections">
+      <a class="tile tile-day" href="#day"><img src="images/card-day.jpg" alt="" width="560" height="558" loading="lazy" decoding="async"><span data-i18n="story">The day</span></a>
+      <a class="tile tile-journey" href="#visit"><img src="images/card-journey.jpg" alt="" width="560" height="566" loading="lazy" decoding="async"><span data-i18n="details">Your journey</span></a>
+      <a class="tile tile-rsvp" href="#rsvp"><img src="images/card-rsvp.jpg" alt="" width="560" height="571" loading="lazy" decoding="async"><span data-i18n="rsvp">RSVP</span></a>
+      <a class="tile tile-photos" href="#photos"><img src="images/card-photos.jpg" alt="" width="560" height="571" loading="lazy" decoding="async"><span data-i18n="photos">Photos</span></a>
+    </nav>
+
+    <section class="prose day" id="day">
+      <h2 data-i18n="storyTitle">The day</h2>
+      <ol class="day-line">
+        <li>
+          <span class="day-time">11:30</span>
+          <span class="day-rail" aria-hidden="true"></span>
+          <span class="day-label" data-i18n="arriveLabel">Arrival &amp; aperitivo</span>
+        </li>
+        <li>
+          <span class="day-time">12:00</span>
+          <span class="day-rail" aria-hidden="true"></span>
+          <span class="day-label" data-i18n="ceremonyLabel">Ceremony</span>
+        </li>
+        <li>
+          <span class="day-time">13:00</span>
+          <span class="day-rail" aria-hidden="true"></span>
+          <span class="day-label" data-i18n="buffetLabel">Buffet</span>
+        </li>
+        <li>
+          <span class="day-time">15:00</span>
+          <span class="day-rail" aria-hidden="true"></span>
+          <span class="day-label" data-i18n="lunchLabel">Lunch</span>
+        </li>
+        <li>
+          <span class="day-time" aria-hidden="true"></span>
+          <span class="day-rail" aria-hidden="true"></span>
+          <span class="day-label" data-i18n="cakeLabel">Cutting the cake</span>
+        </li>
+        <li>
+          <span class="day-time" aria-hidden="true"></span>
+          <span class="day-rail" aria-hidden="true"></span>
+          <span class="day-label" data-i18n="danceLabel">Evening dancing</span>
+        </li>
+        <li>
+          <span class="day-time">00:00</span>
+          <span class="day-rail" aria-hidden="true"></span>
+          <span class="day-label" data-i18n="carriagesLabel">Thank you!</span>
+        </li>
+      </ol>
+      <div class="venue">
+        <p class="venue-kicker" data-i18n="venueKicker">Venue &amp; location</p>
+        <h3 class="venue-name">Ristorante ai Gelsi — Montebelluna (TV)</h3>
+        <div class="venue-body">
+          <figure class="venue-art">
+            <img class="venue-photo" src="images/venue-gelsi.jpg" alt="Ristorante ai Gelsi on the Montello" data-i18n-alt="venueCaption" width="750" height="500" loading="lazy" decoding="async">
+            <figcaption data-i18n="venueCaption">Ristorante ai Gelsi on the Montello</figcaption>
+          </figure>
+          <div class="venue-copy">
+            <p data-i18n="day1">Our wedding will take place in Montebelluna (TV), around 50&nbsp;km from Marco Polo airport.</p>
+            <p data-i18n-html="day2">The restaurant is called <a href="https://ristoranteaigelsi.it/" target="_blank" rel="noopener noreferrer">Ristorante ai Gelsi</a> and is a historic venue set on the Montello, a gentle hill well known locally for its natural, peaceful atmosphere and cooling breeze on hot summer days.</p>
+            <p data-i18n="day3">Interestingly, Aleks first fell in love with the place, and only later learned that Stella's parents held their wedding banquet there in 1978.</p>
+            <a class="venue-map" href="https://www.google.com/maps/search/?api=1&amp;query=Ristorante+ai+Gelsi+Via+Ivo+Lollini+61+Montebelluna" target="_blank" rel="noopener noreferrer" data-i18n="mapCta">View on map</a>
+          </div>
+        </div>
+      </div>
+      <div class="bring">
+        <h3 data-i18n="bringTitle">What to bring</h3>
+        <ul>
+          <li data-i18n="bringPass">Your wedding boarding pass - fill in the last section during the day and drop it in the box at the venue</li>
+          <li data-i18n="bringShoes">Comfortable shoes to join us in the garden ceremony &amp; dance with us all evening</li>
+          <li data-i18n="bringGlasses">A cool pair of sunglasses.</li>
+          <li data-i18n="bringSmile">Your best smile and some tissues, in case you get too emotional</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="prose journey" id="visit">
+      <h2 data-i18n="detailsTitle">Your journey</h2>
+      <div class="journey-grid">
+        <article class="journey-card">
+          <img class="journey-icon-img" src="images/icon-plane.png" alt="" width="128" height="128" loading="lazy" decoding="async">
+          <h3 data-i18n="planeTitle">If you are travelling by plane</h3>
+          <p data-i18n="planeBody">Online maps might suggest public transport but, unless you’re particularly adventurous, we recommend renting a car from an airport-based company to reach your accommodation. Airport shuttles are also available, and we can share more information on request.</p>
+        </article>
+        <article class="journey-card">
+          <img class="journey-icon-img" src="images/icon-car.png" alt="" width="128" height="128" loading="lazy" decoding="async">
+          <h3 data-i18n="carTitle">If you are travelling by car</h3>
+          <p data-i18n="carBody">Make sure you stick to the right side of the road, for the entire time. There are many motorways close to Montebelluna, some of which may charge a toll. You’ll likely drive up and down the gentle hill, so a little driving experience helps.</p>
+        </article>
+      </div>
+      <article class="journey-card journey-stay">
+        <p class="stay-kicker" data-i18n="stayKicker">Where to stay</p>
+        <h3 data-i18n="stayTitle">Accommodation</h3>
+        <p class="stay-intro" data-i18n="stayIntro">There are a variety of wonderful accommodation options in the Montello area, including local agriturismos, hotels and family-run rentals.</p>
+        <div class="stay-places">
+          <a class="stay-place" href="https://www.albergoallapineta.com/" target="_blank" rel="noopener noreferrer">
+            <p class="stay-badge" data-i18n="pinetaBadge">Recommended for UK guests</p>
+            <div class="stay-place-copy">
+              <h4>Albergo alla Pineta</h4>
+              <p data-i18n="pinetaBody">Features a swimming pool with a view, a dedicated car park, and an on-site restaurant.</p>
+            </div>
+            <img class="stay-photo" src="images/stay-pineta.jpg" alt="Albergo alla Pineta" width="317" height="159" loading="lazy" decoding="async">
+          </a>
+          <a class="stay-place" href="https://villaluisafrancesca.com/" target="_blank" rel="noopener noreferrer">
+            <p class="stay-badge" data-i18n="villaBadge">Closer to the venue</p>
+            <div class="stay-place-copy">
+              <h4>Villa Luisa Francesca</h4>
+              <p data-i18n="villaBody">A beautifully, recently renovated villa close to the wedding venue.</p>
+            </div>
+            <img class="stay-photo" src="images/stay-francesca.jpg" alt="Villa Luisa Francesca" width="375" height="500" loading="lazy" decoding="async">
+          </a>
+          <a class="stay-place" href="https://www.hotelgrappolodoro.com/" target="_blank" rel="noopener noreferrer">
+            <p class="stay-badge" data-i18n="grappoloBadge">Easy to access</p>
+            <div class="stay-place-copy">
+              <h4>Hotel Grappolo d'Oro</h4>
+              <p data-i18n="grappoloBody">A family-run hotel in Montebelluna with free parking.</p>
+            </div>
+            <img class="stay-photo" src="images/stay-grappolo.jpg" alt="Hotel Grappolo d'Oro" width="500" height="333" loading="lazy" decoding="async">
+          </a>
+          <a class="stay-place" href="https://www.hotelsanmarco.tv.it/" target="_blank" rel="noopener noreferrer">
+            <p class="stay-badge" data-i18n="sanmarcoBadge">Great value</p>
+            <div class="stay-place-copy">
+              <h4>Hotel San Marco</h4>
+              <p data-i18n="sanmarcoBody">A 3-star superior hotel in Montebelluna.</p>
+            </div>
+            <img class="stay-photo" src="images/stay-sanmarco.jpg" alt="Hotel San Marco" width="500" height="439" loading="lazy" decoding="async">
+          </a>
+        </div>
+        <a class="stay-explore" href="https://www.google.com/maps/search/?api=1&amp;query=accommodation+near+Montello+Montebelluna" target="_blank" rel="noopener noreferrer" data-i18n="stayExplore">Explore local accommodations</a>
+      </article>
+      <div class="tips" data-tips="guests">
+        <h3 data-i18n="tipsTitle">Local tips</h3>
+        <ul>
+          <li data-i18n="tipSignal">The wedding venue is located on a lovely hill, you might experience issues with the mobile signal and internet connection</li>
+          <li data-i18n="tipId">Ensure you always have an ID with you, as this is required by law</li>
+          <li data-i18n="tipCash">Cards tend to be accepted, but with cash you will have no trouble</li>
+          <li data-i18n="tipCorretto">If you order a caffè corretto, expect an espresso with grappa, similar to rakia</li>
+          <li data-i18n="tipKiss">Italians tend to give a kiss on each cheek as a greeting or a congratulation, and you might experience it first hand</li>
+          <li data-i18n="tipItalian">When Italian people ask you anything, smile, say “sì” and “grazie”</li>
+        </ul>
+      </div>
+      <div class="tips" data-tips="italians" hidden>
+        <h3 data-i18n="tipsTitle">Local tips</h3>
+        <ul>
+          <li data-i18n="tipItSignal">The wedding venue is located on a lovely hill, you might experience issues with the mobile signal and internet connection</li>
+          <li data-i18n="tipHoro">Bulgarians have a traditional dance, the horo, often danced at weddings. You’ll likely be pulled in!</li>
+          <li data-i18n="tipEnglish">When English people ask you anything, smile, say “yes” and “thank you”</li>
+          <li data-i18n="tipBulgarian">When Bulgarian people ask you anything, smile, say “da” and “blagodaria”</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="share" id="photos">
+      <div class="share-veil">
+        <div class="share-copy">
+          <h2 data-i18n="photos">Photos</h2>
+          <p data-i18n="shareBody">Please don't forget to share your photos and videos</p>
+          <a class="pill" href="https://drive.google.com/drive/folders/1ULGDL2728fOPRuXEpANHw1bQqS3YQ_ot?usp=sharing" target="_blank" rel="noopener noreferrer" data-i18n="shareButton">Share your photos</a>
+        </div>
+        <div class="rsvp" id="rsvp">
+          <h2 data-i18n="joinTitle">Confirm your attendance</h2>
+          <p data-i18n="joinBody">Please complete the form below</p>
+          <a class="pill pill-dark" href="https://docs.google.com/forms/d/e/1FAIpQLSfqUta1z02mMeo1XvHKTTZO2uyQElEUJoJ94jth3YETnjovvw/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" data-i18n="rsvpCta">Click here to RSVP</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="gallery" data-i18n-aria="photos" aria-label="Photos" aria-roledescription="carousel">
+      <div class="gallery-frame">
+        <button class="gallery-btn" type="button" data-gallery="-1" data-i18n-aria="previous" aria-label="Previous photo">&#8249;</button>
+        <div class="gallery-viewport">
+          <ul class="gallery-track">
+            <li><button type="button" class="polaroid"><img src="images/story-01.jpg" data-i18n-alt="photoScotland" alt="Stella and Aleks in Scotland" width="768" height="1024" decoding="async"></button></li>
+            <li><button type="button" class="polaroid"><img src="images/story-02.jpg" data-i18n-alt="photoVarna" alt="Stella and Aleks in Varna, Bulgaria" width="768" height="1024" decoding="async"></button></li>
+            <li><button type="button" class="polaroid"><img src="images/story-03.jpg" data-i18n-alt="photoSardinia" alt="Stella and Aleks at Punta Molentis, Sardinia" width="768" height="1024" decoding="async"></button></li>
+            <li><button type="button" class="polaroid"><img src="images/story-04.jpg" data-i18n-alt="photoBalchik" alt="Stella and Aleks in Balchik, Bulgaria" width="768" height="1024" decoding="async"></button></li>
+            <li><button type="button" class="polaroid"><img src="images/story-05.jpg" data-i18n-alt="photoMexico" alt="Stella and Aleks in Mexico" width="768" height="1024" decoding="async"></button></li>
+            <li><button type="button" class="polaroid"><img src="images/story-06.jpg" data-i18n-alt="photoAsiago" alt="Stella and Aleks in Asiago, Italy" width="768" height="1024" decoding="async"></button></li>
+            <li><button type="button" class="polaroid"><img src="images/story-07.jpg" data-i18n-alt="photoPuerto" alt="Stella and Aleks in Puerto Escondido, Mexico" width="768" height="1024" decoding="async"></button></li>
+            <li><button type="button" class="polaroid"><img src="images/story-08.jpg" data-i18n-alt="photoBruges" alt="Stella and Aleks in Bruges, Belgium" width="768" height="1024" decoding="async"></button></li>
+            <li><button type="button" class="polaroid"><img src="images/story-09.jpg" data-i18n-alt="photoUK" alt="Stella and Aleks in the United Kingdom" width="768" height="1024" decoding="async"></button></li>
+          </ul>
+        </div>
+        <button class="gallery-btn" type="button" data-gallery="1" data-i18n-aria="next" aria-label="Next photo">&#8250;</button>
+      </div>
+      <div class="photo-view" role="dialog" aria-modal="true" hidden>
+        <div class="photo-view-frame">
+          <img alt="">
+          <button class="photo-view-close" type="button" data-i18n-aria="close" aria-label="Close">&times;</button>
+        </div>
+      </div>
+    </section>
   </main>
-  <script src="script.js"></script>
+
+  <footer class="footer">
+    <div class="footer-brand">
+      <img class="footer-duck" src="images/favicon.png" alt="" width="512" height="512" loading="lazy" decoding="async">
+      <p class="footer-mark">S&amp;A</p>
+    </div>
+    <p class="footer-date" data-i18n="footerWhen">Saturday, 4 September 2027</p>
+  </footer>
+
+  <script src="script.js?v=22" defer></script>
+  <script type="module" src="rings.js"></script>
 </body>
 </html>
