@@ -51,8 +51,7 @@ shadow.rotation.x = -Math.PI / 2;
 shadow.position.set(0, -0.55, 0.05);
 scene.add(shadow);
 
-const motionOk = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-let idle = motionOk;
+let idle = true;
 let dragging = false;
 let activePointer = null;
 let lastX = 0;
@@ -61,7 +60,7 @@ let lastY = 0;
 function stopDrag() {
   dragging = false;
   activePointer = null;
-  idle = motionOk;
+  idle = true;
 }
 
 canvas.addEventListener('pointerdown', (event) => {

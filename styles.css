@@ -1028,13 +1028,13 @@ h1 {
   .monogram { font-size: 1.85rem; }
 
   .lang {
-    position: static;
-    left: auto;
-    top: auto;
-    transform: none;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
     justify-self: center;
     gap: 0.28rem;
-    max-width: 100%;
+    max-width: calc(100% - 7.2rem);
     padding: 0.28rem 0.55rem;
   }
 
