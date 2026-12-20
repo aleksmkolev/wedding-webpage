@@ -67,6 +67,8 @@ const copy = {
     shareButton: "Share your photos",
     previous: "Previous photo",
     next: "Next photo",
+    galleryPages: "Photo pages",
+    photoN: "Photo {n}",
     joinTitle: "Confirm your attendance",
     joinBody: "Please complete the form below",
     rsvpCta: "Click here to RSVP",
@@ -148,6 +150,8 @@ const copy = {
     shareButton: "Condividete le vostre foto",
     previous: "Foto precedente",
     next: "Foto successiva",
+    galleryPages: "Pagine delle foto",
+    photoN: "Foto {n}",
     joinTitle: "Confermate la vostra presenza",
     joinBody: "Compilate il modulo qui sotto",
     rsvpCta: "Cliccate qui per confermare la presenza",
@@ -231,6 +235,8 @@ const copy = {
     shareButton: "Споделете снимките си",
     previous: "Предишна снимка",
     next: "Следваща снимка",
+    galleryPages: "Страници със снимки",
+    photoN: "Снимка {n}",
     joinTitle: "Потвърдете присъствието си",
     joinBody: "Моля, попълнете формуляра по-долу",
     rsvpCta: "Натиснете тук, за да потвърдите",
@@ -277,6 +283,7 @@ function applyLanguage(lang) {
     button.setAttribute("aria-pressed", button.dataset.lang === lang ? "true" : "false");
   });
   try { localStorage.setItem("wedding-lang", lang); } catch (error) { /* keep going */ }
+  if (typeof updateGalleryDots === "function") updateGalleryDots();
 }
 
 const countdownUnits = [...document.querySelectorAll("[data-unit]")];
@@ -318,6 +325,8 @@ document.querySelectorAll("[data-lang]").forEach((button) => {
 });
 
 const galleryTrack = document.querySelector(".gallery-track");
+const galleryViewport = document.querySelector(".gallery-viewport");
+const galleryDots = document.querySelector(".gallery-dots");
 const slides = [...galleryTrack.children];
 const photoView = document.querySelector(".photo-view");
 const photoFrame = photoView.querySelector(".photo-view-frame");
@@ -325,6 +334,19 @@ const photoImg = photoFrame.querySelector("img");
 const photoClose = photoView.querySelector(".photo-view-close");
 let galleryIndex = 0;
 let photoReturn = null;
+let galleryPointer = null;
+let galleryStartX = 0;
+let galleryDeltaX = 0;
+let gallerySwiped = false;
+let galleryPress = null;
+let galleryOpened = false;
+
+slides.forEach((_, index) => {
+  const dot = document.createElement("button");
+  dot.type = "button";
+  dot.dataset.slide = String(index);
+  galleryDots.append(dot);
+});
 
 function galleryStep() {
   const slide = slides[0];
@@ -337,20 +359,87 @@ function galleryLimit() {
   return Math.max(0, slides.length - visible);
 }
 
-function moveGallery() {
+function galleryText() {
+  return copy[document.documentElement.lang] || copy.en;
+}
+
+function updateGalleryDots() {
+  const text = galleryText();
+  [...galleryDots.children].forEach((dot, index) => {
+    dot.setAttribute("aria-label", text.photoN.replace("{n}", String(index + 1)));
+    dot.setAttribute("aria-current", index === galleryIndex ? "true" : "false");
+  });
+}
+
+function moveGallery(offset = 0) {
   galleryIndex = Math.min(galleryIndex, galleryLimit());
-  galleryTrack.style.transform = `translateX(${-galleryIndex * galleryStep()}px)`;
+  galleryTrack.style.transform = `translateX(${-galleryIndex * galleryStep() + offset}px)`;
+  updateGalleryDots();
+}
+
+function shiftGallery(direction) {
+  const limit = galleryLimit();
+  galleryIndex += direction;
+  if (galleryIndex < 0) galleryIndex = limit;
+  else if (galleryIndex > limit) galleryIndex = 0;
+  moveGallery();
 }
 
 document.querySelectorAll("[data-gallery]").forEach((button) => {
   button.addEventListener("click", () => {
-    const limit = galleryLimit();
-    galleryIndex += Number(button.dataset.gallery);
-    if (galleryIndex < 0) galleryIndex = limit;
-    else if (galleryIndex > limit) galleryIndex = 0;
-    moveGallery();
+    shiftGallery(Number(button.dataset.gallery));
   });
 });
+
+galleryDots.addEventListener("click", (event) => {
+  const dot = event.target.closest("button");
+  if (!dot) return;
+  galleryIndex = Math.min(Number(dot.dataset.slide), galleryLimit());
+  moveGallery();
+});
+
+galleryViewport.addEventListener("pointerdown", (event) => {
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  galleryPointer = event.pointerId;
+  galleryStartX = event.clientX;
+  galleryDeltaX = 0;
+  gallerySwiped = false;
+  galleryOpened = false;
+  galleryPress = event.target.closest(".polaroid");
+  galleryViewport.classList.add("is-dragging");
+});
+
+galleryViewport.addEventListener("pointermove", (event) => {
+  if (galleryPointer !== event.pointerId) return;
+  galleryDeltaX = event.clientX - galleryStartX;
+  if (!gallerySwiped && Math.abs(galleryDeltaX) > 12) {
+    gallerySwiped = true;
+    try { galleryViewport.setPointerCapture(event.pointerId); } catch (error) { /* keep going */ }
+  }
+  if (gallerySwiped) moveGallery(galleryDeltaX);
+});
+
+function endGalleryDrag(event) {
+  if (galleryPointer !== event.pointerId) return;
+  galleryViewport.classList.remove("is-dragging");
+  const threshold = Math.min(56, galleryStep() * 0.18);
+  const didSwipe = gallerySwiped && Math.abs(galleryDeltaX) > threshold;
+  if (didSwipe) {
+    shiftGallery(galleryDeltaX < 0 ? 1 : -1);
+  } else {
+    moveGallery();
+    if (galleryPress) {
+      openPhoto(galleryPress);
+      galleryOpened = true;
+    }
+  }
+  galleryPointer = null;
+  galleryPress = null;
+}
+
+galleryViewport.addEventListener("pointerup", endGalleryDrag);
+galleryViewport.addEventListener("pointercancel", endGalleryDrag);
+galleryViewport.addEventListener("dragstart", (event) => event.preventDefault());
 
 function closePhoto() {
   if (photoView.hidden) return;
@@ -382,6 +471,11 @@ function openPhoto(button) {
 }
 
 galleryTrack.addEventListener("click", (event) => {
+  if (galleryOpened || gallerySwiped) {
+    galleryOpened = false;
+    gallerySwiped = false;
+    return;
+  }
   const button = event.target.closest(".polaroid");
   if (button) openPhoto(button);
 });

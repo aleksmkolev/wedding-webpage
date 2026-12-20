@@ -51,40 +51,86 @@ shadow.rotation.x = -Math.PI / 2;
 shadow.position.set(0, -0.55, 0.05);
 scene.add(shadow);
 
+const idleSpin = 0.0035;
+const maxSpin = 0.066;
+const dragGain = 0.012;
+const inertiaGain = 0.0086;
+const trailMs = 130;
 let idle = true;
 let dragging = false;
 let activePointer = null;
 let lastX = 0;
 let lastY = 0;
+let lastMoveAt = 0;
+let spinY = 0;
+const trail = [];
+
+function clampSpin(value) {
+  return Math.max(-maxSpin, Math.min(maxSpin, value));
+}
+
+function rememberMove(now, dx) {
+  trail.push({ t: now, dx });
+  while (trail.length && now - trail[0].t > trailMs) trail.shift();
+}
+
+function releaseSpin(now) {
+  while (trail.length && now - trail[0].t > trailMs) trail.shift();
+  if (!trail.length || now - lastMoveAt > 180) return 0;
+  const dt = Math.max(16, now - trail[0].t);
+  let dx = 0;
+  for (const sample of trail) dx += sample.dx;
+  return clampSpin((dx * inertiaGain) / (dt / 16.67));
+}
 
 function stopDrag() {
+  if (!dragging) return;
   dragging = false;
   activePointer = null;
-  idle = true;
+  spinY = releaseSpin(performance.now());
+  trail.length = 0;
+  idle = Math.abs(spinY) < idleSpin;
 }
 
 canvas.addEventListener('pointerdown', (event) => {
   if (event.pointerType === 'mouse' && event.button !== 0) return;
   dragging = true;
   idle = false;
+  spinY = 0;
+  trail.length = 0;
   activePointer = event.pointerId;
   lastX = event.clientX;
   lastY = event.clientY;
+  lastMoveAt = performance.now();
   canvas.setPointerCapture(event.pointerId);
   event.preventDefault();
 });
 
 canvas.addEventListener('pointermove', (event) => {
   if (!dragging || event.pointerId !== activePointer) return;
-  pair.rotation.y += (event.clientX - lastX) * 0.012;
+  const now = performance.now();
+  const dx = event.clientX - lastX;
+  pair.rotation.y += dx * dragGain;
   pair.rotation.x += (event.clientY - lastY) * 0.01;
   pair.rotation.x = Math.max(-0.55, Math.min(0.55, pair.rotation.x));
+  rememberMove(now, dx);
   lastX = event.clientX;
   lastY = event.clientY;
+  lastMoveAt = now;
   event.preventDefault();
 });
 
-canvas.addEventListener('pointerup', stopDrag);
+canvas.addEventListener('pointerup', (event) => {
+  if (dragging && event.pointerId === activePointer) {
+    const now = performance.now();
+    const dx = event.clientX - lastX;
+    if (dx) rememberMove(now, dx);
+    lastX = event.clientX;
+    lastY = event.clientY;
+    lastMoveAt = now;
+  }
+  stopDrag();
+});
 canvas.addEventListener('pointercancel', stopDrag);
 canvas.addEventListener('lostpointercapture', stopDrag);
 
@@ -94,8 +140,11 @@ function resize() {
   if (!width || !height) return;
   const aspect = width / height;
   camera.aspect = aspect;
-  camera.position.z = aspect < 1.4 ? 10.1 : 6.8;
-  pair.scale.setScalar(aspect < 1.4 ? 1.2 : 1.38);
+  const compactView = aspect < 1.4;
+  camera.position.z = compactView ? 10.4 : 7.65;
+  let scale = compactView ? 1.16 : 1.22;
+  if (height < 250) scale *= Math.max(0.9, height / 250);
+  pair.scale.setScalar(scale);
   camera.updateProjectionMatrix();
   renderer.setSize(width, height, false);
 }
@@ -111,7 +160,20 @@ function canvasOnScreen() {
 
 renderer.setAnimationLoop(() => {
   if (document.hidden || !canvasOnScreen()) return;
-  if (idle) pair.rotation.y += 0.0035;
+  if (dragging) {
+    renderer.render(scene, camera);
+    return;
+  }
+  if (Math.abs(spinY) >= idleSpin) {
+    pair.rotation.y += spinY;
+    spinY *= 0.982;
+    if (Math.abs(spinY) < idleSpin) {
+      spinY = 0;
+      idle = true;
+    }
+  } else if (idle) {
+    pair.rotation.y += idleSpin;
+  }
   renderer.render(scene, camera);
 });
 
